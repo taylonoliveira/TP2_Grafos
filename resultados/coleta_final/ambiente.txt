@@ -1,0 +1,19 @@
+Inicio UTC: 2026-11-29T22:12:38.523489400Z
+Sistema: Windows 10 10.0
+Arquitetura: amd64
+CPU: Intel64 Family 6 Model 58 Stepping 9, GenuineIntel
+Processadores logicos disponiveis a JVM: 8
+Java: 21.0.12.1
+JVM: OpenJDK 64-Bit Server VM
+Argumentos JVM: [-Xms512m, -Xmx512m, -XX:+UseSerialGC, -javaagent:memoria-agent.jar]
+Heap maximo bytes: 518979584
+GCs: [Copy, MarkSweepCompact]
+Aquecimentos por combinacao: 10
+Repeticoes medidas por combinacao: 10
+Amostras de memoria por grafo/representacao: 5
+Origem Java: 0 (arquivo: 1)
+Semente de ordem: 42
+Alocacao por thread disponivel: true
+Memoria dos grafos: Instrumentation.getObjectSize, soma de objetos unicos alcancaveis. Artefatos do perfilador excluidos.
+Normalizacao: menor peso por par dirigido, todas as arestas originais preservadas nos .gr.
+Fonte: RandomGraphSamples.zip, link da pagina 3 do enunciado TP2.

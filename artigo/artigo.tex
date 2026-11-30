@@ -1,0 +1,120 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{babel}
+\babelprovide[import=pt-BR,main]{brazilian}
+\usepackage{lmodern}
+\usepackage{graphicx,booktabs,amsmath,float}
+\usepackage[a4paper,top=2.0cm,bottom=2.0cm,left=2.1cm,right=2.1cm]{geometry}
+\usepackage{microtype}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,pdftitle={Análise experimental de representações de grafos em Java},pdfauthor={Taylon Pinto de Oliveira}}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{2pt}
+\setlength{\textfloatsep}{10pt}
+\setlength{\intextsep}{9pt}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Análise experimental de representações de grafos em Java: Dijkstra e Bellman-Ford\par}
+\vspace{7pt}
+{\large Taylon Pinto de Oliveira\par}
+{\small Engenharia de Computação -- UNIPAMPA, campus Bagé\par
+Algoritmos e Classificação de Dados -- Trabalho Prático 2\par
+Novembro de 2026\par}
+\end{center}
+\vspace{-8pt}
+\begin{abstract}
+Este trabalho implementa nove algoritmos de grafos em Java e compara lista de adjacência (LA) e matriz de adjacência (MA) para os algoritmos de caminhos mínimos de Dijkstra e Bellman-Ford. Foram utilizados os 15 arquivos fornecidos pelo docente, com 100, 200 e 500 vértices e cinco densidades nominais, em 600 execuções cronometradas e 150 medições da estrutura em memória. A LA apresentou menor tempo médio e menor mediana de tempo em todas as 30 comparações; a redução mediana relativa foi de 30,85\% para Dijkstra e 60,01\% para Bellman-Ford. A LA também ocupou menos memória estrutural nos 15 grafos. Os testes exploratórios por algoritmo apontaram diferenças de tempo entre as representações, embora a correção conjunta seja mais conservadora. A interpretação da densidade requer cautela: arestas paralelas foram consolidadas pelo menor peso, tornando a densidade efetiva inferior à nominal. Os resultados são específicos das implementações, entradas e máquina avaliadas.
+\end{abstract}
+\noindent\textbf{Palavras-chave:} grafos; caminhos mínimos; Java; desempenho; experimentação.
+\section{Introdução}
+Grafos descrevem relações por vértices e arestas, podendo ser dirigidos ou não e possuir pesos. A representação escolhida influencia tanto o armazenamento quanto a maneira de percorrer as relações. A lista de adjacência armazena os vizinhos existentes, enquanto a matriz reserva posições para pares de vértices. Em termos assintóticos, seus espaços são, respectivamente, $O(V+E)$ e $O(V^2)$ \cite{cormen}.
+O objetivo é avaliar a influência da representação e da densidade sobre o tempo de execução de Dijkstra e Bellman-Ford, seguindo o enunciado do TP2 \cite{tp2}, além de comparar a memória ocupada. O foco é o comportamento observado pelo programador, no contexto acadêmico de experimentação de software \cite{wohlin}.
+\section{Implementação}
+O projeto emprega classes Java para vértices, arestas e grafos, com uma interface comum e implementações de LA e MA para grafos dirigidos ou não, ponderados ou não. O menu permite selecionar algoritmos, visualizar entradas e resultados e registrar tempos. A tabela seguinte sintetiza os algoritmos implementados.
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Categoria & Algoritmos \\
+\midrule
+Buscas & BFS, DFS \\
+Ordenação & Ordenação topológica \\
+Árvore geradora mínima & Kruskal, Prim \\
+Caminho mínimo, fonte única & Dijkstra, Bellman-Ford \\
+Caminhos entre todos os pares & Floyd-Warshall \\
+Fluxo máximo & Ford-Fulkerson \\
+\bottomrule
+\end{tabular}
+\end{center}
+O conjunto contém exemplos, demonstrações e testes automatizados para os algoritmos. No experimento, Dijkstra usa fila de prioridade nas duas representações, com relaxamentos a partir das arestas de saída. Bellman-Ford relaxa as arestas, podendo encerrar antecipadamente quando não há alterações. Na MA, enumerar vizinhos implica percorrer a linha da matriz; na LA, a enumeração percorre apenas as arestas existentes. Assim, as escolhas de implementação fazem parte do objeto avaliado.
+\clearpage
+\section{Metodologia experimental}
+\subsection{Entradas e densidade}
+Foram usados os 15 grafos dirigidos e ponderados oficiais, gerados por GTgraph-random e fornecidos pelo professor. Para $V\in\{100,200,500\}$ e densidade nominal $D\in\{0{,}2;\ 0{,}4;\ 0{,}6;\ 0{,}8;\ 1{,}0\}$, o número nominal de arcos é $E=D V(V-1)$. Os pesos observados estão entre 0 e 99. A origem fixa foi o vértice 0 em Java (1 nos arquivos).
+Os arquivos possuem arestas paralelas. Como uma célula da MA representa um único peso, optou-se por consolidar cada par dirigido $(u,v)$ pelo menor peso, para ambas as representações. Mantiveram-se os arquivos originais e foram removidos 256.333 registros redundantes na leitura experimental. Para caminhos mínimos, substituir arcos paralelos por seu menor peso preserva as distâncias; os checksums das distâncias foram conferidos. Essa normalização é uma decisão do projeto, não exigida explicitamente pelo enunciado. A densidade efetiva é $E_{\text{único}}/[V(V-1)]$. Logo, densidade nominal 1,0 não significa grafo completo nesta coleta.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.76\linewidth]{figuras/densidade_efetiva.pdf}
+\caption{Densidades nominais e efetivas dos 15 grafos oficiais. Fonte: coleta local.}
+\end{figure}
+\subsection{Protocolo e ambiente}
+A coleta utilizada é a execução local de 29/11/2026, no Windows 10, arquitetura amd64, CPU Intel (8 processadores lógicos disponíveis), OpenJDK 21.0.12.1, heap configurado em 512 MiB e Serial GC. Cada grafo foi submetido a quatro tratamentos (2 algoritmos $\times$ 2 representações); realizaram-se 10 aquecimentos por tratamento e 10 medições, com ordem dos tratamentos aleatorizada por rodada (semente 42). Foram obtidos $15\times2\times2\times10=600$ tempos. A medição utiliza \texttt{System.nanoTime()} ao redor da chamada do algoritmo, incluindo suas inicializações internas; leitura, construção do grafo e impressão ficam fora. Não houve coleta de lixo durante as medições cronometradas. O resultado foi validado fora da janela de tempo.
+Para memória da estrutura, foram realizadas cinco amostras para cada par grafo/representação (150 amostras), somando o tamanho dos objetos únicos alcançáveis via \texttt{Instrumentation.getObjectSize}. Também se registraram bytes alocados pela thread durante o algoritmo. São métricas diferentes: espaço ocupado pela estrutura e volume de alocação ao longo da execução.
+\clearpage
+\section{Resultados de tempo}
+A Figura~\ref{fig:box} apresenta as 10 observações de cada tratamento. Cada caixa representa o intervalo interquartil, sua linha central é a mediana, e os pontos além dos limites de 1,5 vezes o intervalo interquartil são observações atípicas, não excluídas.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.92\linewidth]{figuras/boxplots_artigo.pdf}
+\caption{Tempos das dez repetições para cada grafo e representação, em milissegundos. Densidades no eixo horizontal são nominais. Fonte: coleta local.}
+\label{fig:box}
+\end{figure}
+Em todas as 15 configurações, a LA obteve média e mediana menores para Dijkstra; o mesmo ocorreu para Bellman-Ford. As medianas das reduções relativas por grafo, calculadas como $(\bar t_{MA}-\bar t_{LA})/\bar t_{MA}$, são 30,85\% e 60,01\%, respectivamente. A queda no tempo de Bellman-Ford observada entre os primeiros grafos de 100 vértices mostra que o tempo não cresceu de modo uniforme com a densidade. Tamanho, ordem das arestas, número de iterações e estado da JVM podem afetar as medições.
+\clearpage
+\section{Comparação quantitativa e hipóteses}
+\begin{table}[H]
+\centering\small
+\caption{Tempo médio (ms) por configuração. Densidade nominal ($D_n$) e efetiva ($D_e$).}
+\begin{tabular}{rrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{Dijkstra} & \multicolumn{2}{c}{Bellman-Ford}\\
+$V$ & $D_n$ & $D_e$ & LA & MA & LA & MA\\
+\midrule
+\input{tabela_tempos.tex}
+\end{tabular}
+\end{table}
+\subsection{Fator A: representação}
+O enunciado contrapõe médias semelhantes ($H_{0A}$) e diferentes ($H_{1A}$) entre LA e MA. Como não foi fixada margem de equivalência, operacionalizou-se a hipótese nula como igualdade das médias. Para cada grafo e algoritmo, compararam-se as dez diferenças pareadas por rodada com teste bilateral exato de permutação de sinais ($2^{10}$ possibilidades). Aplicou-se correção de Holm a 15 testes por algoritmo, com $\alpha=0{,}05$. Foram rejeitadas 15 de 15 hipóteses para Dijkstra e 15 de 15 para Bellman-Ford ($p$ ajustado $=0{,}0293$). Porém, agrupando todos os 30 testes em uma única família, o $p$ ajustado é 0,0586 e nenhuma rejeição ocorre. A vantagem descritiva da LA permanece em 30/30 comparações; a inferência depende da definição da família de testes.
+\subsection{Fator B: densidade}
+Para operacionalizar esparso e denso, contrastaram-se os extremos nominais 0,2 e 1,0, fixando o número de vértices, algoritmo e representação. O teste bilateral exato de permutação independente considera as dez medidas de cada configuração ($\binom{20}{10}$ partições). Após Holm (seis testes por algoritmo), rejeitou-se a igualdade em 4/6 comparações de Dijkstra e 6/6 de Bellman-Ford. A correção conjunta de 12 testes mantém 10 rejeições. Dijkstra com 100 vértices não rejeita a hipótese em ambas as representações. As diferenças não têm direção uniforme. Não rejeitar igualdade não prova equivalência; a inferência é condicional aos grafos medidos.
+\clearpage
+\section{Resultados de memória}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/memoria_grafo.pdf}
+\caption{Memória estrutural estimada dos grafos (MiB). Fonte: coleta local.}
+\end{figure}
+As cinco amostras para cada estrutura foram idênticas. A LA ocupou menos memória em todos os 15 grafos. Para 500 vértices e densidade nominal 0,2, LA e MA ocuparam 1,824 e 2,557 MiB; em densidade nominal 1,0, 6,182 e 6,426 MiB. O menor diferencial na maior densidade é coerente com a expansão do número de objetos de arestas. A implementação da MA também mantém estruturas auxiliares, portanto sua ocupação não corresponde simplesmente à multiplicação $V^2$ pelo tamanho de um peso.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.79\linewidth]{figuras/alocacao_algoritmo.pdf}
+\caption{Alocação de memória durante a execução dos algoritmos (bytes por thread). Fonte: coleta local.}
+\end{figure}
+Os bytes alocados pela thread durante a chamada não são a memória residente nem o pico de heap. No grafo de 500 vértices e densidade nominal 1,0, Dijkstra teve média de 92.432 bytes em cada representação; Bellman-Ford, 6.064 bytes em cada. As alocações da MA foram menores em três configurações de Dijkstra e uma de Bellman-Ford; nas demais foram iguais. Isso não contradiz a ocupação estrutural menor da LA.
+\clearpage
+\section{Discussão e limitações}
+A LA evitou a varredura de posições sem arestas e apresentou resultados de tempo favoráveis. Tal característica explica uma possível vantagem para os grafos utilizados, mas não permite afirmar que a LA sempre seja superior à MA. As densidades efetivas chegaram a aproximadamente 0,63, em vez de 1,0. A normalização é apropriada para comparação de distâncias, mas modifica a multiplicidade de arestas e o custo de percorrê-las. Sugere-se validar esta decisão com o docente. A alocação e o tamanho medido dependem da implementação, JVM e seus objetos auxiliares.
+Há apenas um grafo por combinação de tamanho e densidade; as dez repetições são medidas de execução sobre o mesmo grafo, não dez grafos independentes. O fator densidade também coincide com diferenças entre entradas que não são controladas, e os grafos foram processados sequencialmente. A permutação pressupõe intercambiabilidade sob a hipótese nula e as análises são exploratórias, não pré-registradas. A comparação por densidade não demonstra causalidade. Aquecimentos e aleatorização de tratamentos ajudam a reduzir viés, mas não eliminam efeitos de compilação JIT, cache e carga do sistema. A resolução de medição e a amostra pequena também limitam o poder dos testes.
+Uma extensão futura poderia gerar múltiplos grafos distintos por configuração, incluir grafos simples realmente completos, repetir em máquinas diferentes e definir previamente margem de equivalência e família de testes. Assim seria possível examinar a generalização para os fatores A e B com maior robustez.
+\section{Conclusão}
+O TP2 implementou os nove algoritmos solicitados, exemplos, menu, testes e um benchmark reprodutível. Nas 600 medições realizadas localmente, a lista de adjacência mostrou menor tempo médio em todos os contrastes de Dijkstra e Bellman-Ford, e menor ocupação estrutural nos 15 grafos. Os testes por algoritmo apoiaram diferenças entre representações; a correção conjunta mostrou que a evidência inferencial depende do agrupamento. As comparações entre extremos de densidade indicaram diferenças em 10 de 12 casos, sem tendência universal. Conclui-se que a LA foi vantajosa neste cenário experimental particular, sem generalizar a conclusão para todos os grafos, implementações ou ambientes.
+\section*{Disponibilidade e uso de inteligência artificial}
+O código Java, os arquivos de entrada, os resultados brutos da coleta local, os scripts de análise e os gráficos integram o pacote do trabalho. Ferramentas de inteligência artificial generativa (ChatGPT) foram utilizadas como apoio na estruturação do projeto, elaboração e revisão de código, organização do benchmark, análise estatística, geração de gráficos e redação do artigo e apresentação. Os tempos analisados provêm da execução realizada pelo discente, não de estimativas geradas pela IA. A responsabilidade pela conferência, compreensão, validação dos resultados e versão final submetida permanece com o(s) autor(es).
+\begin{thebibliography}{9}
+\bibitem{tp2} UNIPAMPA. \textit{TP2 -- Trabalho Prático sobre Grafos}. Enunciado fornecido no componente Algoritmos e Classificação de Dados, campus Bagé.
+\bibitem{cormen} CORMEN, T. H. et al. \textit{Algoritmos: teoria e prática}. Referência de representação de grafos indicada no enunciado do TP2, 2024.
+\bibitem{wohlin} WOHLIN, C. et al. \textit{Experimentation in Software Engineering}. Springer, 2012.
+\end{thebibliography}
+\end{document}
