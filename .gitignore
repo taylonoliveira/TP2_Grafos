@@ -1,0 +1,27 @@
+# Compilação / agente de memória gerado
+/build/
+*.class
+*.jar
+
+# Novas coletas de benchmark (a coleta_final é versionada)
+/resultados/execucao_*/
+
+# Ambiente Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Temporários de LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Editores e sistema operacional
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

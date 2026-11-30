@@ -1,0 +1,11 @@
+* text=auto
+*.java text eol=lf
+*.py text eol=lf
+*.tex text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.pdf binary
+# Preserva os bytes originais para a conferência SHA-256, inclusive no Windows.
+entradas/**/*.gr -text
+entradas/*.gr -text
+resultados/coleta_final/** -text
