@@ -48,7 +48,7 @@ sh executar.sh testes
 sh executar.sh benchmark
 ```
 
-Cada comando compila automaticamente o código. O benchmark cria também o agente Java necessário à medição de memória.
+Cada comando compila automaticamente o código. O benchmark cria também o agente Java necessário à medição de memória. Os scripts são opcionais: as implementações, os testes e o benchmark são classes Java independentes.
 
 Para compilar e abrir o menu manualmente, execute:
 
@@ -153,7 +153,7 @@ No fator A (representação), 15/15 contrastes foram significativos para cada al
 
 - [Artigo final (PDF)](artigo/Artigo_TP2_Grafos.pdf)
 - [Fonte LaTeX e gráficos](artigo): para editar no Overleaf, envie os arquivos da pasta mantendo `figuras/` e utilize `artigo.tex` como documento principal (pdfLaTeX). Para compilar localmente, entre em `artigo/` e execute `pdflatex artigo.tex` duas vezes.
-- [Apresentação (PDF)](apresentacao/TP2_Grafos_Apresentacao.pdf)
+- [Apresentação (PDF)](apresentacao/TP2_Grafos_Apresentacao.pdf) — versão revisada conforme as orientações de apresentação do TP2: nove slides principais e dois de apoio para os questionamentos.
 - [Resultados da análise (CSV)](resultados/analise)
 
 A declaração de uso de inteligência artificial integra o artigo. Os tempos e as medições de memória apresentados são da execução local realizada pelo discente.
