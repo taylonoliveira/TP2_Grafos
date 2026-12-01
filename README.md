@@ -105,7 +105,7 @@ As classes `Vertex`, `Edge`, `GraphType`, `IGraph`, `AdjListGraph` e `AdjMatrixG
 - **Memória:** tamanho estimado dos objetos alcançáveis da estrutura e volume de bytes alocados pela thread durante a execução, registrados separadamente.
 - **Validação:** conferência de distâncias, checksums e valores das 15 entradas originais.
 
-Os arquivos oficiais contêm arcos paralelos. Usa-se o menor peso por par dirigido nas duas representações, preservando distâncias mínimas, mas não a multiplicidade das arestas. Por isso, a densidade efetiva é menor que a nominal. Essa decisão metodológica e suas limitações são discutidas no artigo. Os arquivos originais permanecem intactos.
+Os arquivos oficiais contêm arcos paralelos. Usa-se o menor peso por par dirigido nas duas representações, preservando distâncias mínimas, mas não a multiplicidade das arestas. Por isso, a densidade efetiva é menor que a nominal. Em esclarecimento por e-mail, o professor confirmou que as arestas paralelas não deveriam existir nos arquivos e validou manter apenas o menor peso, pois multigrafos estão fora do escopo do TP2. As limitações e o efeito na densidade são discutidos no artigo. Os arquivos originais permanecem intactos.
 
 ### Coleta entregue
 
